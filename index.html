@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interaktif Pembagian Aljabar (2 Student) - Kelas 7 SMP</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- MathJax for rendering LaTeX math formulas -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <!-- Canvas Confetti CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Top Global Header -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-indigo-500/20 border border-indigo-400/30 rounded-xl flex items-center justify-center font-bold text-lg text-indigo-300">
+                    $\div$
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight">Duel Quiz Pembagian Aljabar (2 Student)</h1>
+                    <p class="text-xs text-slate-400">Matematika SMP Kelas 7 • Pure Pembagian • 2 Panel × 30 Soal Berbeda</p>
+                </div>
+            </div>
+
+            <!-- Mobile View Switcher (only shown on smaller screens) -->
+            <div class="flex xl:hidden items-center bg-slate-800 p-1 rounded-xl border border-slate-700 text-xs font-bold">
+                <button id="mobile-tab-s1" onclick="setMobileFocus('s1')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white transition-all">
+                    Student 1
+                </button>
+                <button id="mobile-tab-s2" onclick="setMobileFocus('s2')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition-all">
+                    Student 2
+                </button>
+                <button id="mobile-tab-both" onclick="setMobileFocus('both')" class="px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition-all">
+                    Keduanya
+                </button>
+            </div>
+
+            <!-- Global Reset Action -->
+            <div class="flex items-center space-x-2">
+                <button onclick="openResetModal()" title="Reset Ulang Quiz Kedua Student" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-rotate-right"></i> <span>Reset Semua</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Non-blocking Toast / Notice Banner -->
+    <div id="toast-banner" class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-3 hidden">
+        <div id="toast-inner" class="p-3 rounded-xl border text-xs sm:text-sm font-medium flex items-center justify-between shadow-sm">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-circle-info"></i>
+                <span id="toast-message"></span>
+            </div>
+            <button onclick="hideToast()" class="text-current opacity-70 hover:opacity-100 px-2">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main 2-Student Side-by-Side Workspace -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-grow">
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+
+            <!-- ==================== STUDENT 1 PANEL ==================== -->
+            <section id="panel-s1" class="bg-white/70 backdrop-blur rounded-3xl border-2 border-indigo-200 shadow-sm p-4 sm:p-6 space-y-5">
+                <!-- Student 1 Identity & Stats Header -->
+                <div class="bg-indigo-600 text-white rounded-2xl p-4 shadow-md space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center font-extrabold text-sm">S1</span>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[11px] uppercase tracking-wider font-bold text-indigo-200">Pemain 1</span>
+                                </div>
+                                <input id="name-s1" type="text" value="Student 1" onchange="updateStudentName('s1', this.value)" aria-label="Nama Student 1"
+                                    class="bg-indigo-700/70 hover:bg-indigo-700 focus:bg-indigo-800 text-white font-bold text-sm sm:text-base px-2.5 py-0.5 rounded-lg border border-indigo-400/40 focus:outline-none focus:ring-2 focus:ring-amber-300 w-40 sm:w-48">
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 text-xs font-bold">
+                            <div class="bg-indigo-700/70 px-3 py-1.5 rounded-xl border border-indigo-400/30">
+                                <i class="fa-solid fa-list-check text-amber-300 mr-1"></i>
+                                <span id="answered-s1">0</span>/30
+                            </div>
+                            <div class="bg-indigo-700/70 px-3 py-1.5 rounded-xl border border-indigo-400/30">
+                                <i class="fa-solid fa-trophy text-amber-300 mr-1"></i>
+                                Skor: <span id="score-s1">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar Student 1 -->
+                    <div>
+                        <div class="flex justify-between text-[11px] font-semibold text-indigo-100 mb-1">
+                            <span>Progres Student 1</span>
+                            <span id="progress-text-s1">0%</span>
+                        </div>
+                        <div class="w-full bg-indigo-900/50 h-2 rounded-full overflow-hidden">
+                            <div id="progress-bar-s1" class="bg-amber-300 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question Card Student 1 -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4 gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="q-num-s1" class="bg-indigo-100 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full">Soal No. 1</span>
+                            <span id="q-cat-s1" class="bg-slate-100 text-slate-600 text-xs font-semibold px-2.5 py-1 rounded-md">Pembagian Monomial</span>
+                        </div>
+                        <span id="q-status-s1" class="text-xs font-bold px-2.5 py-1 rounded-md hidden"></span>
+                    </div>
+
+                    <div id="q-text-s1" class="text-slate-800 text-base sm:text-lg font-semibold leading-relaxed mb-5">
+                        Memuat soal Student 1...
+                    </div>
+
+                    <div id="options-s1" class="space-y-2.5"></div>
+
+                    <!-- Explanation Student 1 -->
+                    <div id="exp-box-s1" class="mt-5 p-4 rounded-xl border hidden">
+                        <div id="exp-title-s1" class="font-bold text-xs sm:text-sm mb-1 flex items-center gap-2"></div>
+                        <div id="exp-text-s1" class="text-xs sm:text-sm leading-relaxed"></div>
+                    </div>
+
+                    <!-- Prev / Next Student 1 -->
+                    <div class="flex items-center justify-between pt-5 mt-5 border-t border-slate-100">
+                        <button id="btn-prev-s1" onclick="prevQuestion('s1')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-arrow-left"></i> Sebelumnya
+                        </button>
+                        <span class="text-xs font-semibold text-slate-500"><span id="q-nav-label-s1">1</span> / 30</span>
+                        <button id="btn-next-s1" onclick="nextQuestion('s1')" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+                            Selanjutnya <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigation Grid & Finish Button Student 1 -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-bold text-slate-800 text-xs sm:text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-grip text-indigo-600"></i> Navigasi Soal Student 1
+                        </h2>
+                        <div class="flex items-center gap-3 text-[11px] font-medium text-slate-500">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-200 inline-block"></span>Belum</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>Benar</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>Salah</span>
+                        </div>
+                    </div>
+                    <div id="grid-s1" class="grid grid-cols-6 sm:grid-cols-10 gap-1.5"></div>
+                    <button onclick="finishStudentQuiz('s1')" class="w-full mt-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold py-2.5 rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-flag-checkered"></i> Selesaikan Quiz Student 1
+                    </button>
+                </div>
+            </section>
+
+            <!-- ==================== STUDENT 2 PANEL ==================== -->
+            <section id="panel-s2" class="bg-white/70 backdrop-blur rounded-3xl border-2 border-teal-200 shadow-sm p-4 sm:p-6 space-y-5">
+                <!-- Student 2 Identity & Stats Header -->
+                <div class="bg-teal-600 text-white rounded-2xl p-4 shadow-md space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center font-extrabold text-sm">S2</span>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[11px] uppercase tracking-wider font-bold text-teal-100">Pemain 2</span>
+                                </div>
+                                <input id="name-s2" type="text" value="Student 2" onchange="updateStudentName('s2', this.value)" aria-label="Nama Student 2"
+                                    class="bg-teal-700/70 hover:bg-teal-700 focus:bg-teal-800 text-white font-bold text-sm sm:text-base px-2.5 py-0.5 rounded-lg border border-teal-300/40 focus:outline-none focus:ring-2 focus:ring-amber-300 w-40 sm:w-48">
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 text-xs font-bold">
+                            <div class="bg-teal-700/70 px-3 py-1.5 rounded-xl border border-teal-300/30">
+                                <i class="fa-solid fa-list-check text-amber-300 mr-1"></i>
+                                <span id="answered-s2">0</span>/30
+                            </div>
+                            <div class="bg-teal-700/70 px-3 py-1.5 rounded-xl border border-teal-300/30">
+                                <i class="fa-solid fa-trophy text-amber-300 mr-1"></i>
+                                Skor: <span id="score-s2">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar Student 2 -->
+                    <div>
+                        <div class="flex justify-between text-[11px] font-semibold text-teal-100 mb-1">
+                            <span>Progres Student 2</span>
+                            <span id="progress-text-s2">0%</span>
+                        </div>
+                        <div class="w-full bg-teal-900/50 h-2 rounded-full overflow-hidden">
+                            <div id="progress-bar-s2" class="bg-amber-300 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question Card Student 2 -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4 gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="q-num-s2" class="bg-teal-100 text-teal-700 text-xs font-bold px-3 py-1 rounded-full">Soal No. 1</span>
+                            <span id="q-cat-s2" class="bg-slate-100 text-slate-600 text-xs font-semibold px-2.5 py-1 rounded-md">Pembagian Monomial</span>
+                        </div>
+                        <span id="q-status-s2" class="text-xs font-bold px-2.5 py-1 rounded-md hidden"></span>
+                    </div>
+
+                    <div id="q-text-s2" class="text-slate-800 text-base sm:text-lg font-semibold leading-relaxed mb-5">
+                        Memuat soal Student 2...
+                    </div>
+
+                    <div id="options-s2" class="space-y-2.5"></div>
+
+                    <!-- Explanation Student 2 -->
+                    <div id="exp-box-s2" class="mt-5 p-4 rounded-xl border hidden">
+                        <div id="exp-title-s2" class="font-bold text-xs sm:text-sm mb-1 flex items-center gap-2"></div>
+                        <div id="exp-text-s2" class="text-xs sm:text-sm leading-relaxed"></div>
+                    </div>
+
+                    <!-- Prev / Next Student 2 -->
+                    <div class="flex items-center justify-between pt-5 mt-5 border-t border-slate-100">
+                        <button id="btn-prev-s2" onclick="prevQuestion('s2')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-arrow-left"></i> Sebelumnya
+                        </button>
+                        <span class="text-xs font-semibold text-slate-500"><span id="q-nav-label-s2">1</span> / 30</span>
+                        <button id="btn-next-s2" onclick="nextQuestion('s2')" class="px-3.5 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+                            Selanjutnya <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigation Grid & Finish Button Student 2 -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-bold text-slate-800 text-xs sm:text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-grip text-teal-600"></i> Navigasi Soal Student 2
+                        </h2>
+                        <div class="flex items-center gap-3 text-[11px] font-medium text-slate-500">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-200 inline-block"></span>Belum</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>Benar</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>Salah</span>
+                        </div>
+                    </div>
+                    <div id="grid-s2" class="grid grid-cols-6 sm:grid-cols-10 gap-1.5"></div>
+                    <button onclick="finishStudentQuiz('s2')" class="w-full mt-2 bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold py-2.5 rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-flag-checkered"></i> Selesaikan Quiz Student 2
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Results Modal for a Student -->
+    <div id="results-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative text-center space-y-5">
+            <div class="w-20 h-20 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center text-4xl mx-auto shadow-inner">
+                <i class="fa-solid fa-award"></i>
+            </div>
+
+            <div>
+                <h3 id="modal-student-title" class="text-2xl font-extrabold text-slate-900">Hasil Quiz</h3>
+                <p class="text-xs text-slate-500 mt-1">Pembagian Bentuk Aljabar - SMP Kelas 7</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+                <div class="bg-indigo-50 p-3 rounded-2xl border border-indigo-100">
+                    <div class="text-xs text-indigo-600 font-semibold mb-1">Skor Akhir</div>
+                    <div class="text-2xl font-extrabold text-indigo-700" id="final-score">0</div>
+                </div>
+                <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-100">
+                    <div class="text-xs text-emerald-600 font-semibold mb-1">Jawaban Benar</div>
+                    <div class="text-2xl font-extrabold text-emerald-700" id="final-correct">0/30</div>
+                </div>
+                <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                    <div class="text-xs text-slate-500 font-semibold mb-1">Akurasi</div>
+                    <div class="text-2xl font-extrabold text-slate-800" id="final-accuracy">0%</div>
+                </div>
+            </div>
+
+            <p id="final-feedback-msg" class="text-sm font-medium text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200"></p>
+
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeResultsModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold py-3 rounded-xl transition-colors">
+                    Tinjau Jawaban
+                </button>
+                <button onclick="openResetModal()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold py-3 rounded-xl transition-colors shadow-md">
+                    Reset Quiz
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Reset Confirmation Modal (No window.confirm) -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl text-center space-y-4">
+            <div class="w-14 h-14 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center text-2xl mx-auto">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">Reset Semua Jawaban?</h3>
+            <p class="text-xs sm:text-sm text-slate-600">
+                Seluruh progres dan skor <strong>Student 1</strong> serta <strong>Student 2</strong> akan dihapus dan dimulai ulang dari nomor 1 (dengan pengacakan posisi opsi baru).
+            </p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeResetModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold py-2.5 rounded-xl transition-colors">
+                    Batal
+                </button>
+                <button onclick="executeResetQuiz()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold py-2.5 rounded-xl transition-colors shadow-sm">
+                    Ya, Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+        <p>© 2026 Quiz Interaktif Matematika SMP Kelas 7 • Pure Pembagian Bentuk Aljabar (2 Student)</p>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. BANK SOAL PURE PEMBAGIAN ALJABAR (30 SOAL PER STUDENT)
+         * ============================================================================
+         * - Seluruh soal murni topik Pembagian Aljabar SMP Kelas 7 (tanpa perkalian murni).
+         * - Nomor 1 s.d. 30 antara Student 1 & Student 2 memiliki JENIS & TINGKAT KESULITAN
+         *   yang sama persis, namun angka/koefisien/variabel berbeda.
+         * - Opsi disimpan dengan `correctOption` sebagai teks jawaban benar, lalu diacak
+         *   secara non-berpola dan dijamin berbeda indeks A/B/C/D pada nomor yang sama
+         *   antara Student 1 dan Student 2!
+         */
+
+        const rawQuestionsStudent1 = [
+            // --- 1-5: Pembagian Monomial Dasar (Koefisien & 1 Variabel) ---
+            {
+                id: 1,
+                category: "Pembagian Monomial",
+                question: "Hasil pembagian dari $\\frac{18x}{3}$ adalah ...",
+                options: ["$6x$", "$6$", "$15x$", "$3x$"],
+                correctText: "$6x$",
+                explanation: "Bagi koefisien dengan bilangan pembagi: $18 \\div 3 = 6$. Variabel $x$ tetap ada. Jadi hasilnya adalah <strong>$6x$</strong>."
+            },
+            {
+                id: 2,
+                category: "Pembagian Monomial",
+                question: "Hasil dari $28a \\div (-4)$ adalah ...",
+                options: ["$-7a$", "$7a$", "$-24a$", "$-7$"],
+                correctText: "$-7a$",
+                explanation: "Bilangan positif dibagi negatif menghasilkan negatif: $28 \\div (-4) = -7$. Variabel $a$ tetap. Hasilnya <strong>$-7a$</strong>."
+            },
+            {
+                id: 3,
+                category: "Pembagian Monomial",
+                question: "Sederhanakan bentuk pembagian $\\frac{32y^4}{8y}$",
+                options: ["$4y^3$", "$4y^4$", "$24y^3$", "$4y^5$"],
+                correctText: "$4y^3$",
+                explanation: "Bagi koefisien: $32 \\div 8 = 4$. Kurangkan pangkat variabel sejenis: $y^{4-1} = y^3$. Hasilnya adalah <strong>$4y^3$</strong>."
+            },
+            {
+                id: 4,
+                category: "Pembagian Monomial",
+                question: "Hasil dari $\\frac{45p^6}{9p^2}$ adalah ...",
+                options: ["$5p^4$", "$5p^3$", "$36p^4$", "$5p^8$"],
+                correctText: "$5p^4$",
+                explanation: "Gunakan sifat eksponen $\\frac{p^m}{p^n} = p^{m-n}$. Koefisien: $45 \\div 9 = 5$. Pangkat: $p^{6-2} = p^4$. Hasilnya <strong>$5p^4$</strong>."
+            },
+            {
+                id: 5,
+                category: "Pembagian Monomial",
+                question: "Hasil dari $(-36m^5) \\div (-6m^3)$ adalah ...",
+                options: ["$6m^2$", "$-6m^2$", "$6m^8$", "$30m^2$"],
+                correctText: "$6m^2$",
+                explanation: "Negatif dibagi negatif menjadi positif: $(-36) \\div (-6) = 6$. Kurangkan pangkat: $m^{5-3} = m^2$. Hasilnya <strong>$6m^2$</strong>."
+            },
+
+            // --- 6-10: Pembagian Monomial Multi-Variabel & Tanda Negatif ---
+            {
+                id: 6,
+                category: "Monomial Multi-Variabel",
+                question: "Sederhanakan: $\\frac{24x^4y^3}{6x^2y}$",
+                options: ["$4x^2y^2$", "$4x^2y^3$", "$18x^2y^2$", "$4x^6y^4$"],
+                correctText: "$4x^2y^2$",
+                explanation: "Koefisien: $24 \\div 6 = 4$. Variabel $x$: $x^{4-2} = x^2$. Variabel $y$: $y^{3-1} = y^2$. Hasilnya <strong>$4x^2y^2$</strong>."
+            },
+            {
+                id: 7,
+                category: "Monomial Multi-Variabel",
+                question: "Hasil pembagian $\\frac{-42a^3b^5}{7ab^2}$ adalah ...",
+                options: ["$-6a^2b^3$", "$6a^2b^3$", "$-6a^3b^3$", "$-35a^2b^3$"],
+                correctText: "$-6a^2b^3$",
+                explanation: "Koefisien: $-42 \\div 7 = -6$. Pangkat $a$: $a^{3-1} = a^2$. Pangkat $b$: $b^{5-2} = b^3$. Hasilnya <strong>$-6a^2b^3$</strong>."
+            },
+            {
+                id: 8,
+                category: "Monomial Multi-Variabel",
+                question: "Sederhanakan bentuk $\\frac{54p^4q^2}{9p^4q}$",
+                options: ["$6q$", "$6pq$", "$6p^0q^2$", "$45q$"],
+                correctText: "$6q$",
+                explanation: "Koefisien: $54 \\div 9 = 6$. Variabel $p^{4-4} = p^0 = 1$ (saling habis). Variabel $q^{2-1} = q$. Hasilnya <strong>$6q$</strong>."
+            },
+            {
+                id: 9,
+                category: "Monomial Multi-Variabel",
+                question: "Hasil dari $(-48x^5y^4z) \\div (-8x^2y^4z)$ adalah ...",
+                options: ["$6x^3$", "$-6x^3$", "$6x^3yz$", "$6x^7$"],
+                correctText: "$6x^3$",
+                explanation: "Koefisien: $(-48) \\div (-8) = 6$. $x^{5-2} = x^3$, sedangkan $y^4$ dan $z$ habis dibagi penyebutnya. Hasilnya <strong>$6x^3$</strong>."
+            },
+            {
+                id: 10,
+                category: "Monomial Multi-Variabel",
+                question: "Hasil dari $\\frac{63m^6n^3}{-9m^4n^2}$ adalah ...",
+                options: ["$-7m^2n$", "$7m^2n$", "$-7m^2n^2$", "$-54m^2n$"],
+                correctText: "$-7m^2n$",
+                explanation: "Koefisien: $63 \\div (-9) = -7$. Pangkat $m$: $m^{6-4} = m^2$. Pangkat $n$: $n^{3-2} = n$. Hasilnya <strong>$-7m^2n$</strong>."
+            },
+
+            // --- 11-14: Penyederhanaan Pecahan Aljabar (Koefisien Pecahan / FPB) ---
+            {
+                id: 11,
+                category: "Pecahan Aljabar",
+                question: "Sederhanakan bentuk $\\frac{12a^3b}{18ab}$ menjadi bentuk paling sederhana ...",
+                options: ["$\\frac{2}{3}a^2$", "$\\frac{2}{3}a^2b$", "$\\frac{3}{2}a^2$", "$\\frac{6}{9}a^2$"],
+                correctText: "$\\frac{2}{3}a^2$",
+                explanation: "Sederhanakan koefisien dengan membagi FPB (6): $\\frac{12}{18} = \\frac{2}{3}$. Variabel: $\\frac{a^3}{a} = a^2$ dan $\\frac{b}{b} = 1$. Hasilnya <strong>$\\frac{2}{3}a^2$</strong>."
+            },
+            {
+                id: 12,
+                category: "Pecahan Aljabar",
+                question: "Bentuk paling sederhana dari $\\frac{15x^2y^4}{25xy^2}$ adalah ...",
+                options: ["$\\frac{3}{5}xy^2$", "$\\frac{5}{3}xy^2$", "$\\frac{3}{5}x^2y^2$", "$3xy^2$"],
+                correctText: "$\\frac{3}{5}xy^2$",
+                explanation: "FPB dari 15 dan 25 adalah 5, sehingga $\\frac{15}{25} = \\frac{3}{5}$. Variabel: $x^{2-1} = x$ dan $y^{4-2} = y^2$. Hasilnya <strong>$\\frac{3}{5}xy^2$</strong>."
+            },
+            {
+                id: 13,
+                category: "Pecahan Aljabar",
+                question: "Sederhanakan pecahan aljabar: $\\frac{-16p^4q^2}{24p^2q}$",
+                options: ["$-\\frac{2}{3}p^2q$", "$\\frac{2}{3}p^2q$", "$-\\frac{4}{6}p^2q$", "$-\\frac{3}{2}p^2q$"],
+                correctText: "$-\\frac{2}{3}p^2q$",
+                explanation: "Bagi pembilang dan penyebut dengan $8p^2q$: $\\frac{-16}{24} = -\\frac{2}{3}$, $p^{4-2}=p^2$, $q^{2-1}=q$. Hasilnya <strong>$-\\frac{2}{3}p^2q$</strong>."
+            },
+            {
+                id: 14,
+                category: "Pecahan Aljabar",
+                question: "Hasil penyederhanaan $\\frac{21m^3n^5}{14m^3n^2}$ adalah ...",
+                options: ["$\\frac{3}{2}n^3$", "$\\frac{2}{3}n^3$", "$\\frac{3}{2}mn^3$", "$7n^3$"],
+                correctText: "$\\frac{3}{2}n^3$",
+                explanation: "Bagi koefisien dengan 7: $\\frac{21}{14} = \\frac{3}{2}$. Variabel $m^3$ saling habis, $n^{5-2} = n^3$. Hasilnya <strong>$\\frac{3}{2}n^3$</strong>."
+            },
+
+            // --- 15-20: Polinomial Dibagi Bilangan / Konstanta ---
+            {
+                id: 15,
+                category: "Polinomial ÷ Konstanta",
+                question: "Hasil pembagian dari $\\frac{12x + 18}{6}$ adalah ...",
+                options: ["$2x + 3$", "$2x + 18$", "$12x + 3$", "$5x$"],
+                correctText: "$2x + 3$",
+                explanation: "Bagi setiap suku pembilang dengan $6$: $\\frac{12x}{6} + \\frac{18}{6} = 2x + 3$. Hasilnya <strong>$2x + 3$</strong>."
+            },
+            {
+                id: 16,
+                category: "Polinomial ÷ Konstanta",
+                question: "Sederhanakan: $\\frac{20a - 35b}{5}$",
+                options: ["$4a - 7b$", "$4a - 35b$", "$20a - 7b$", "$-3ab$"],
+                correctText: "$4a - 7b$",
+                explanation: "Pecah pembagian per suku: $\\frac{20a}{5} - \\frac{35b}{5} = 4a - 7b$. Hasilnya <strong>$4a - 7b$</strong>."
+            },
+            {
+                id: 17,
+                category: "Polinomial ÷ Konstanta",
+                question: "Hasil dari $(16p^2 - 24p + 8) \\div 4$ adalah ...",
+                options: ["$4p^2 - 6p + 2$", "$4p^2 - 6p + 8$", "$4p^2 - 24p + 2$", "$4p^2 + 6p - 2$"],
+                correctText: "$4p^2 - 6p + 2$",
+                explanation: "Setiap suku dibagi 4: $\\frac{16p^2}{4} - \\frac{24p}{4} + \\frac{8}{4} = 4p^2 - 6p + 2$. Hasilnya <strong>$4p^2 - 6p + 2$</strong>."
+            },
+            {
+                id: 18,
+                category: "Polinomial ÷ Konstanta",
+                question: "Sederhanakan bentuk $\\frac{-18x^2 + 27x}{-9}$",
+                options: ["$2x^2 - 3x$", "$-2x^2 + 3x$", "$2x^2 + 3x$", "$-2x^2 - 3x$"],
+                correctText: "$2x^2 - 3x$",
+                explanation: "Perhatikan tanda negatif: $\\frac{-18x^2}{-9} = +2x^2$ dan $\\frac{+27x}{-9} = -3x$. Hasilnya <strong>$2x^2 - 3x$</strong>."
+            },
+            {
+                id: 19,
+                category: "Polinomial ÷ Konstanta",
+                question: "Hasil pembagian $\\frac{21m - 14n + 35}{7}$ adalah ...",
+                options: ["$3m - 2n + 5$", "$3m - 14n + 5$", "$3m + 2n + 5$", "$3m - 2n + 35$"],
+                correctText: "$3m - 2n + 5$",
+                explanation: "Bagi ketiga suku dengan 7: $\\frac{21m}{7} - \\frac{14n}{7} + \\frac{35}{7} = 3m - 2n + 5$. Hasilnya <strong>$3m - 2n + 5$</strong>."
+            },
+            {
+                id: 20,
+                category: "Polinomial ÷ Konstanta",
+                question: "Sederhanakan: $\\frac{-24y^2 - 16y}{-8}$",
+                options: ["$3y^2 + 2y$", "$-3y^2 - 2y$", "$3y^2 - 2y$", "$-3y^2 + 2y$"],
+                correctText: "$3y^2 + 2y$",
+                explanation: "Negatif dibagi negatif menjadi positif: $\\frac{-24y^2}{-8} = 3y^2$ dan $\\frac{-16y}{-8} = +2y$. Hasilnya <strong>$3y^2 + 2y$</strong>."
+            },
+
+            // --- 21-26: Polinomial Dibagi Monomial ---
+            {
+                id: 21,
+                category: "Polinomial ÷ Monomial",
+                question: "Hasil pembagian $\\frac{15x^3 + 10x^2}{5x}$ adalah ...",
+                options: ["$3x^2 + 2x$", "$3x^2 + 10x^2$", "$3x + 2$", "$5x^2$"],
+                correctText: "$3x^2 + 2x$",
+                explanation: "Pecah pembagian: $\\frac{15x^3}{5x} + \\frac{10x^2}{5x} = 3x^{3-1} + 2x^{2-1} = 3x^2 + 2x$. Hasilnya <strong>$3x^2 + 2x$</strong>."
+            },
+            {
+                id: 22,
+                category: "Polinomial ÷ Monomial",
+                question: "Sederhanakan: $\\frac{24a^4 - 18a^2}{6a^2}$",
+                options: ["$4a^2 - 3$", "$4a^2 - 3a$", "$4a^2 - 18$", "$a^2$"],
+                correctText: "$4a^2 - 3$",
+                explanation: "Suku pertama: $\\frac{24a^4}{6a^2} = 4a^2$. Suku kedua: $\\frac{18a^2}{6a^2} = 3$. Hasilnya <strong>$4a^2 - 3$</strong>."
+            },
+            {
+                id: 23,
+                category: "Polinomial ÷ Monomial",
+                question: "Hasil dari $\\frac{28p^3q + 21pq^2}{7pq}$ adalah ...",
+                options: ["$4p^2 + 3q$", "$4p^3 + 3q^2$", "$4p + 3q$", "$7p^2q$"],
+                correctText: "$4p^2 + 3q$",
+                explanation: "Suku 1: $\\frac{28p^3q}{7pq} = 4p^2$. Suku 2: $\\frac{21pq^2}{7pq} = 3q$. Hasilnya <strong>$4p^2 + 3q$</strong>."
+            },
+            {
+                id: 24,
+                category: "Polinomial ÷ Monomial",
+                question: "Sederhanakan: $\\frac{-30x^4 + 18x^3}{-6x^2}$",
+                options: ["$5x^2 - 3x$", "$-5x^2 + 3x$", "$5x^2 + 3x$", "$-5x^2 - 3x$"],
+                correctText: "$5x^2 - 3x$",
+                explanation: "Bagi per suku dengan $-6x^2$: $\\frac{-30x^4}{-6x^2} = 5x^2$, dan $\\frac{18x^3}{-6x^2} = -3x$. Hasilnya <strong>$5x^2 - 3x$</strong>."
+            },
+            {
+                id: 25,
+                category: "Polinomial ÷ Monomial",
+                question: "Hasil pembagian $\\frac{32m^4n^3 - 24m^2n^4}{8m^2n^2}$ adalah ...",
+                options: ["$4m^2n - 3n^2$", "$4m^2 - 3n$", "$4m^2n - 3m^2n^2$", "$m^2n^2$"],
+                correctText: "$4m^2n - 3n^2$",
+                explanation: "Suku 1: $\\frac{32m^4n^3}{8m^2n^2} = 4m^2n$. Suku 2: $\\frac{24m^2n^4}{8m^2n^2} = 3n^2$. Hasilnya <strong>$4m^2n - 3n^2$</strong>."
+            },
+            {
+                id: 26,
+                category: "Polinomial ÷ Monomial",
+                question: "Bentuk sederhana dari $\\frac{27x^3y^2 - 18x^2y^2 + 9xy}{9xy}$ adalah ...",
+                options: ["$3x^2y - 2xy + 1$", "$3x^2y - 2xy$", "$3x^2y - 2xy + 9$", "$2x^2y + 1$"],
+                correctText: "$3x^2y - 2xy + 1$",
+                explanation: "Bagi setiap suku dengan $9xy$: $\\frac{27x^3y^2}{9xy} = 3x^2y$, $\\frac{-18x^2y^2}{9xy} = -2xy$, dan $\\frac{9xy}{9xy} = 1$. Hasilnya <strong>$3x^2y - 2xy + 1$</strong>."
+            },
+
+            // --- 27-30: Soal Cerita & Aplikasi Pembagian Aljabar ---
+            {
+                id: 27,
+                category: "Soal Cerita Pembagian",
+                question: "Sebuah taman berbentuk persegi panjang memiliki $\\text{Luas} = (24x^2 + 16x)\\text{ m}^2$ dan $\\text{Lebar} = 8x\\text{ m}$. Panjang taman tersebut adalah ...",
+                options: ["$(3x + 2)\\text{ m}$", "$(3x + 16)\\text{ m}$", "$(3x^2 + 2)\\text{ m}$", "$(5x)\\text{ m}$"],
+                correctText: "$(3x + 2)\\text{ m}$",
+                explanation: "$\\text{Panjang} = \\frac{\\text{Luas}}{\\text{Lebar}} = \\frac{24x^2 + 16x}{8x} = \\frac{24x^2}{8x} + \\frac{16x}{8x} = $ <strong>$(3x + 2)\\text{ m}$</strong>."
+            },
+            {
+                id: 28,
+                category: "Soal Cerita Pembagian",
+                question: "Keliling sebuah bingkai berbentuk persegi adalah $(20a + 12b)\\text{ cm}$. Panjang satu sisi bingkai tersebut adalah ...",
+                options: ["$(5a + 3b)\\text{ cm}$", "$(5a + 12b)\\text{ cm}$", "$(10a + 6b)\\text{ cm}$", "$(20a + 3b)\\text{ cm}$"],
+                correctText: "$(5a + 3b)\\text{ cm}$",
+                explanation: "Persegi memiliki 4 sisi sama panjang, maka $\\text{Sisi} = \\frac{\\text{Keliling}}{4} = \\frac{20a + 12b}{4} = $ <strong>$(5a + 3b)\\text{ cm}$</strong>."
+            },
+            {
+                id: 29,
+                category: "Soal Cerita Pembagian",
+                question: "Sebuah segitiga memiliki $\\text{Luas} = (12x^2 + 18x)\\text{ cm}^2$ dan panjang $\\text{Alas} = 6x\\text{ cm}$. Tinggi segitiga tersebut adalah ... (Ingat: $\\text{Tinggi} = \\frac{2 \\times \\text{Luas}}{\\text{Alas}}$)",
+                options: ["$(4x + 6)\\text{ cm}$", "$(2x + 3)\\text{ cm}$", "$(4x + 3)\\text{ cm}$", "$(2x + 6)\\text{ cm}$"],
+                correctText: "$(4x + 6)\\text{ cm}$",
+                explanation: "$\\text{Tinggi} = \\frac{2(12x^2 + 18x)}{6x} = \\frac{24x^2 + 36x}{6x} = $ <strong>$(4x + 6)\\text{ cm}$</strong>."
+            },
+            {
+                id: 30,
+                category: "Soal Cerita Pembagian",
+                question: "Pak Budi memiliki pita sepanjang $(18p^2 + 27p)\\text{ cm}$ yang akan dipotong menjadi $9p$ bagian sama panjang. Panjang setiap potongan pita jika $p = 3$ adalah ...",
+                options: ["$9\\text{ cm}$", "$6\\text{ cm}$", "$12\\text{ cm}$", "$27\\text{ cm}$"],
+                correctText: "$9\\text{ cm}$",
+                explanation: "Panjang tiap potongan $= \\frac{18p^2 + 27p}{9p} = 2p + 3$. Untuk $p = 3$, panjangnya $= 2(3) + 3 = 6 + 3 = $ <strong>$9\\text{ cm}$</strong>."
+            }
+        ];
+
+        const rawQuestionsStudent2 = [
+            // --- 1-5: Pembagian Monomial Dasar (Koefisien & 1 Variabel) ---
+            {
+                id: 1,
+                category: "Pembagian Monomial",
+                question: "Hasil pembagian dari $\\frac{36x}{4}$ adalah ...",
+                options: ["$9x$", "$9$", "$32x$", "$4x$"],
+                correctText: "$9x$",
+                explanation: "Bagi koefisien dengan bilangan pembagi: $36 \\div 4 = 9$. Variabel $x$ tetap ada. Jadi hasilnya adalah <strong>$9x$</strong>."
+            },
+            {
+                id: 2,
+                category: "Pembagian Monomial",
+                question: "Hasil dari $45a \\div (-5)$ adalah ...",
+                options: ["$-9a$", "$9a$", "$-40a$", "$-9$"],
+                correctText: "$-9a$",
+                explanation: "Bilangan positif dibagi negatif menghasilkan negatif: $45 \\div (-5) = -9$. Variabel $a$ tetap. Hasilnya <strong>$-9a$</strong>."
+            },
+            {
+                id: 3,
+                category: "Pembagian Monomial",
+                question: "Sederhanakan bentuk pembagian $\\frac{42y^5}{7y}$",
+                options: ["$6y^4$", "$6y^5$", "$35y^4$", "$6y^6$"],
+                correctText: "$6y^4$",
+                explanation: "Bagi koefisien: $42 \\div 7 = 6$. Kurangkan pangkat variabel sejenis: $y^{5-1} = y^4$. Hasilnya adalah <strong>$6y^4$</strong>."
+            },
+            {
+                id: 4,
+                category: "Pembagian Monomial",
+                question: "Hasil dari $\\frac{56p^7}{8p^3}$ adalah ...",
+                options: ["$7p^4$", "$7p^2$", "$48p^4$", "$7p^{10}$"],
+                correctText: "$7p^4$",
+                explanation: "Gunakan sifat eksponen $\\frac{p^m}{p^n} = p^{m-n}$. Koefisien: $56 \\div 8 = 7$. Pangkat: $p^{7-3} = p^4$. Hasilnya <strong>$7p^4$</strong>."
+            },
+            {
+                id: 5,
+                category: "Pembagian Monomial",
+                question: "Hasil dari $(-64m^6) \\div (-8m^2)$ adalah ...",
+                options: ["$8m^4$", "$-8m^4$", "$8m^3$", "$56m^4$"],
+                correctText: "$8m^4$",
+                explanation: "Negatif dibagi negatif menjadi positif: $(-64) \\div (-8) = 8$. Kurangkan pangkat: $m^{6-2} = m^4$. Hasilnya <strong>$8m^4$</strong>."
+            },
+
+            // --- 6-10: Pembagian Monomial Multi-Variabel & Tanda Negatif ---
+            {
+                id: 6,
+                category: "Monomial Multi-Variabel",
+                question: "Sederhanakan: $\\frac{35x^5y^4}{5x^2y}$",
+                options: ["$7x^3y^3$", "$7x^3y^4$", "$30x^3y^3$", "$7x^7y^5$"],
+                correctText: "$7x^3y^3$",
+                explanation: "Koefisien: $35 \\div 5 = 7$. Variabel $x$: $x^{5-2} = x^3$. Variabel $y$: $y^{4-1} = y^3$. Hasilnya <strong>$7x^3y^3$</strong>."
+            },
+            {
+                id: 7,
+                category: "Monomial Multi-Variabel",
+                question: "Hasil pembagian $\\frac{-72a^4b^6}{9ab^3}$ adalah ...",
+                options: ["$-8a^3b^3$", "$8a^3b^3$", "$-8a^4b^3$", "$-63a^3b^3$"],
+                correctText: "$-8a^3b^3$",
+                explanation: "Koefisien: $-72 \\div 9 = -8$. Pangkat $a$: $a^{4-1} = a^3$. Pangkat $b$: $b^{6-3} = b^3$. Hasilnya <strong>$-8a^3b^3$</strong>."
+            },
+            {
+                id: 8,
+                category: "Monomial Multi-Variabel",
+                question: "Sederhanakan bentuk $\\frac{64p^5q^3}{8p^5q}$",
+                options: ["$8q^2$", "$8pq^2$", "$8p^0q^3$", "$56q^2$"],
+                correctText: "$8q^2$",
+                explanation: "Koefisien: $64 \\div 8 = 8$. Variabel $p^{5-5} = p^0 = 1$ (saling habis). Variabel $q^{3-1} = q^2$. Hasilnya <strong>$8q^2$</strong>."
+            },
+            {
+                id: 9,
+                category: "Monomial Multi-Variabel",
+                question: "Hasil dari $(-63x^6y^3z) \\div (-7x^2y^3z)$ adalah ...",
+                options: ["$9x^4$", "$-9x^4$", "$9x^4yz$", "$9x^8$"],
+                correctText: "$9x^4$",
+                explanation: "Koefisien: $(-63) \\div (-7) = 9$. $x^{6-2} = x^4$, sedangkan $y^3$ dan $z$ habis dibagi penyebutnya. Hasilnya <strong>$9x^4$</strong>."
+            },
+            {
+                id: 10,
+                category: "Monomial Multi-Variabel",
+                question: "Hasil dari $\\frac{72m^5n^4}{-8m^3n^2}$ adalah ...",
+                options: ["$-9m^2n^2$", "$9m^2n^2$", "$-9m^2n$", "$-64m^2n^2$"],
+                correctText: "$-9m^2n^2$",
+                explanation: "Koefisien: $72 \\div (-8) = -9$. Pangkat $m$: $m^{5-3} = m^2$. Pangkat $n$: $n^{4-2} = n^2$. Hasilnya <strong>$-9m^2n^2$</strong>."
+            },
+
+            // --- 11-14: Penyederhanaan Pecahan Aljabar (Koefisien Pecahan / FPB) ---
+            {
+                id: 11,
+                category: "Pecahan Aljabar",
+                question: "Sederhanakan bentuk $\\frac{16a^4b}{24ab}$ menjadi bentuk paling sederhana ...",
+                options: ["$\\frac{2}{3}a^3$", "$\\frac{2}{3}a^3b$", "$\\frac{3}{2}a^3$", "$\\frac{8}{12}a^3$"],
+                correctText: "$\\frac{2}{3}a^3$",
+                explanation: "Sederhanakan koefisien dengan membagi FPB (8): $\\frac{16}{24} = \\frac{2}{3}$. Variabel: $\\frac{a^4}{a} = a^3$ dan $\\frac{b}{b} = 1$. Hasilnya <strong>$\\frac{2}{3}a^3$</strong>."
+            },
+            {
+                id: 12,
+                category: "Pecahan Aljabar",
+                question: "Bentuk paling sederhana dari $\\frac{18x^3y^5}{24xy^2}$ adalah ...",
+                options: ["$\\frac{3}{4}x^2y^3$", "$\\frac{4}{3}x^2y^3$", "$\\frac{3}{4}x^3y^3$", "$6x^2y^3$"],
+                correctText: "$\\frac{3}{4}x^2y^3$",
+                explanation: "FPB dari 18 dan 24 adalah 6, sehingga $\\frac{18}{24} = \\frac{3}{4}$. Variabel: $x^{3-1} = x^2$ dan $y^{5-2} = y^3$. Hasilnya <strong>$\\frac{3}{4}x^2y^3$</strong>."
+            },
+            {
+                id: 13,
+                category: "Pecahan Aljabar",
+                question: "Sederhanakan pecahan aljabar: $\\frac{-20p^5q^3}{25p^2q}$",
+                options: ["$-\\frac{4}{5}p^3q^2$", "$\\frac{4}{5}p^3q^2$", "$-\\frac{5}{4}p^3q^2$", "$-5p^3q^2$"],
+                correctText: "$-\\frac{4}{5}p^3q^2$",
+                explanation: "Bagi pembilang dan penyebut dengan $5p^2q$: $\\frac{-20}{25} = -\\frac{4}{5}$, $p^{5-2}=p^3$, $q^{3-1}=q^2$. Hasilnya <strong>$-\\frac{4}{5}p^3q^2$</strong>."
+            },
+            {
+                id: 14,
+                category: "Pecahan Aljabar",
+                question: "Hasil penyederhanaan $\\frac{28m^4n^6}{21m^4n^2}$ adalah ...",
+                options: ["$\\frac{4}{3}n^4$", "$\\frac{3}{4}n^4$", "$\\frac{4}{3}mn^4$", "$7n^4$"],
+                correctText: "$\\frac{4}{3}n^4$",
+                explanation: "Bagi koefisien dengan 7: $\\frac{28}{21} = \\frac{4}{3}$. Variabel $m^4$ saling habis, $n^{6-2} = n^4$. Hasilnya <strong>$\\frac{4}{3}n^4$</strong>."
+            },
+
+            // --- 15-20: Polinomial Dibagi Bilangan / Konstanta ---
+            {
+                id: 15,
+                category: "Polinomial ÷ Konstanta",
+                question: "Hasil pembagian dari $\\frac{15x + 25}{5}$ adalah ...",
+                options: ["$3x + 5$", "$3x + 25$", "$15x + 5$", "$8x$"],
+                correctText: "$3x + 5$",
+                explanation: "Bagi setiap suku pembilang dengan $5$: $\\frac{15x}{5} + \\frac{25}{5} = 3x + 5$. Hasilnya <strong>$3x + 5$</strong>."
+            },
+            {
+                id: 16,
+                category: "Polinomial ÷ Konstanta",
+                question: "Sederhanakan: $\\frac{30a - 48b}{6}$",
+                options: ["$5a - 8b$", "$5a - 48b$", "$30a - 8b$", "$-3ab$"],
+                correctText: "$5a - 8b$",
+                explanation: "Pecah pembagian per suku: $\\frac{30a}{6} - \\frac{48b}{6} = 5a - 8b$. Hasilnya <strong>$5a - 8b$</strong>."
+            },
+            {
+                id: 17,
+                category: "Polinomial ÷ Konstanta",
+                question: "Hasil dari $(21p^2 - 14p + 7) \\div 7$ adalah ...",
+                options: ["$3p^2 - 2p + 1$", "$3p^2 - 2p + 7$", "$3p^2 - 14p + 1$", "$3p^2 + 2p - 1$"],
+                correctText: "$3p^2 - 2p + 1$",
+                explanation: "Setiap suku dibagi 7: $\\frac{21p^2}{7} - \\frac{14p}{7} + \\frac{7}{7} = 3p^2 - 2p + 1$. Hasilnya <strong>$3p^2 - 2p + 1$</strong>."
+            },
+            {
+                id: 18,
+                category: "Polinomial ÷ Konstanta",
+                question: "Sederhanakan bentuk $\\frac{-24x^2 + 32x}{-8}$",
+                options: ["$3x^2 - 4x$", "$-3x^2 + 4x$", "$3x^2 + 4x$", "$-3x^2 - 4x$"],
+                correctText: "$3x^2 - 4x$",
+                explanation: "Perhatikan tanda negatif: $\\frac{-24x^2}{-8} = +3x^2$ dan $\\frac{+32x}{-8} = -4x$. Hasilnya <strong>$3x^2 - 4x$</strong>."
+            },
+            {
+                id: 19,
+                category: "Polinomial ÷ Konstanta",
+                question: "Hasil pembagian $\\frac{36m - 27n + 54}{9}$ adalah ...",
+                options: ["$4m - 3n + 6$", "$4m - 27n + 6$", "$4m + 3n + 6$", "$4m - 3n + 54$"],
+                correctText: "$4m - 3n + 6$",
+                explanation: "Bagi ketiga suku dengan 9: $\\frac{36m}{9} - \\frac{27n}{9} + \\frac{54}{9} = 4m - 3n + 6$. Hasilnya <strong>$4m - 3n + 6$</strong>."
+            },
+            {
+                id: 20,
+                category: "Polinomial ÷ Konstanta",
+                question: "Sederhanakan: $\\frac{-30y^2 - 18y}{-6}$",
+                options: ["$5y^2 + 3y$", "$-5y^2 - 3y$", "$5y^2 - 3y$", "$-5y^2 + 3y$"],
+                correctText: "$5y^2 + 3y$",
+                explanation: "Negatif dibagi negatif menjadi positif: $\\frac{-30y^2}{-6} = 5y^2$ dan $\\frac{-18y}{-6} = +3y$. Hasilnya <strong>$5y^2 + 3y$</strong>."
+            },
+
+            // --- 21-26: Polinomial Dibagi Monomial ---
+            {
+                id: 21,
+                category: "Polinomial ÷ Monomial",
+                question: "Hasil pembagian $\\frac{24x^3 + 16x^2}{4x}$ adalah ...",
+                options: ["$6x^2 + 4x$", "$6x^2 + 16x^2$", "$6x + 4$", "$10x^2$"],
+                correctText: "$6x^2 + 4x$",
+                explanation: "Pecah pembagian: $\\frac{24x^3}{4x} + \\frac{16x^2}{4x} = 6x^{3-1} + 4x^{2-1} = 6x^2 + 4x$. Hasilnya <strong>$6x^2 + 4x$</strong>."
+            },
+            {
+                id: 22,
+                category: "Polinomial ÷ Monomial",
+                question: "Sederhanakan: $\\frac{35a^4 - 21a^2}{7a^2}$",
+                options: ["$5a^2 - 3$", "$5a^2 - 3a$", "$5a^2 - 21$", "$2a^2$"],
+                correctText: "$5a^2 - 3$",
+                explanation: "Suku pertama: $\\frac{35a^4}{7a^2} = 5a^2$. Suku kedua: $\\frac{21a^2}{7a^2} = 3$. Hasilnya <strong>$5a^2 - 3$</strong>."
+            },
+            {
+                id: 23,
+                category: "Polinomial ÷ Monomial",
+                question: "Hasil dari $\\frac{45p^3q + 18pq^2}{9pq}$ adalah ...",
+                options: ["$5p^2 + 2q$", "$5p^3 + 2q^2$", "$5p + 2q$", "$7p^2q$"],
+                correctText: "$5p^2 + 2q$",
+                explanation: "Suku 1: $\\frac{45p^3q}{9pq} = 5p^2$. Suku 2: $\\frac{18pq^2}{9pq} = 2q$. Hasilnya <strong>$5p^2 + 2q$</strong>."
+            },
+            {
+                id: 24,
+                category: "Polinomial ÷ Monomial",
+                question: "Sederhanakan: $\\frac{-48x^4 + 32x^3}{-8x^2}$",
+                options: ["$6x^2 - 4x$", "$-6x^2 + 4x$", "$6x^2 + 4x$", "$-6x^2 - 4x$"],
+                correctText: "$6x^2 - 4x$",
+                explanation: "Bagi per suku dengan $-8x^2$: $\\frac{-48x^4}{-8x^2} = 6x^2$, dan $\\frac{32x^3}{-8x^2} = -4x$. Hasilnya <strong>$6x^2 - 4x$</strong>."
+            },
+            {
+                id: 25,
+                category: "Polinomial ÷ Monomial",
+                question: "Hasil pembagian $\\frac{45m^4n^3 - 18m^2n^4}{9m^2n^2}$ adalah ...",
+                options: ["$5m^2n - 2n^2$", "$5m^2 - 2n$", "$5m^2n - 2m^2n^2$", "$3m^2n^2$"],
+                correctText: "$5m^2n - 2n^2$",
+                explanation: "Suku 1: $\\frac{45m^4n^3}{9m^2n^2} = 5m^2n$. Suku 2: $\\frac{18m^2n^4}{9m^2n^2} = 2n^2$. Hasilnya <strong>$5m^2n - 2n^2$</strong>."
+            },
+            {
+                id: 26,
+                category: "Polinomial ÷ Monomial",
+                question: "Bentuk sederhana dari $\\frac{32x^3y^2 - 24x^2y^2 + 8xy}{8xy}$ adalah ...",
+                options: ["$4x^2y - 3xy + 1$", "$4x^2y - 3xy$", "$4x^2y - 3xy + 8$", "$2x^2y + 1$"],
+                correctText: "$4x^2y - 3xy + 1$",
+                explanation: "Bagi setiap suku dengan $8xy$: $\\frac{32x^3y^2}{8xy} = 4x^2y$, $\\frac{-24x^2y^2}{8xy} = -3xy$, dan $\\frac{8xy}{8xy} = 1$. Hasilnya <strong>$4x^2y - 3xy + 1$</strong>."
+            },
+
+            // --- 27-30: Soal Cerita & Aplikasi Pembagian Aljabar ---
+            {
+                id: 27,
+                category: "Soal Cerita Pembagian",
+                question: "Sebuah lantai aula berbentuk persegi panjang memiliki $\\text{Luas} = (40x^2 + 30x)\\text{ m}^2$ dan $\\text{Lebar} = 10x\\text{ m}$. Panjang lantai aula tersebut adalah ...",
+                options: ["$(4x + 3)\\text{ m}$", "$(4x + 30)\\text{ m}$", "$(4x^2 + 3)\\text{ m}$", "$(7x)\\text{ m}$"],
+                correctText: "$(4x + 3)\\text{ m}$",
+                explanation: "$\\text{Panjang} = \\frac{\\text{Luas}}{\\text{Lebar}} = \\frac{40x^2 + 30x}{10x} = \\frac{40x^2}{10x} + \\frac{30x}{10x} = $ <strong>$(4x + 3)\\text{ m}$</strong>."
+            },
+            {
+                id: 28,
+                category: "Soal Cerita Pembagian",
+                question: "Keliling sebuah taplak meja berbentuk persegi adalah $(28a + 16b)\\text{ cm}$. Panjang satu sisi taplak meja tersebut adalah ...",
+                options: ["$(7a + 4b)\\text{ cm}$", "$(7a + 16b)\\text{ cm}$", "$(14a + 8b)\\text{ cm}$", "$(28a + 4b)\\text{ cm}$"],
+                correctText: "$(7a + 4b)\\text{ cm}$",
+                explanation: "Persegi memiliki 4 sisi sama panjang, maka $\\text{Sisi} = \\frac{\\text{Keliling}}{4} = \\frac{28a + 16b}{4} = $ <strong>$(7a + 4b)\\text{ cm}$</strong>."
+            },
+            {
+                id: 29,
+                category: "Soal Cerita Pembagian",
+                question: "Sebuah segitiga memiliki $\\text{Luas} = (15x^2 + 20x)\\text{ cm}^2$ dan panjang $\\text{Alas} = 5x\\text{ cm}$. Tinggi segitiga tersebut adalah ... (Ingat: $\\text{Tinggi} = \\frac{2 \\times \\text{Luas}}{\\text{Alas}}$)",
+                options: ["$(6x + 8)\\text{ cm}$", "$(3x + 4)\\text{ cm}$", "$(6x + 4)\\text{ cm}$", "$(3x + 8)\\text{ cm}$"],
+                correctText: "$(6x + 8)\\text{ cm}$",
+                explanation: "$\\text{Tinggi} = \\frac{2(15x^2 + 20x)}{5x} = \\frac{30x^2 + 40x}{5x} = $ <strong>$(6x + 8)\\text{ cm}$</strong>."
+            },
+            {
+                id: 30,
+                category: "Soal Cerita Pembagian",
+                question: "Ibu Rina memiliki kain sepanjang $(24p^2 + 32p)\\text{ cm}$ yang dipotong menjadi $8p$ bagian sama panjang. Panjang setiap potongan kain jika $p = 2$ adalah ...",
+                options: ["$10\\text{ cm}$", "$7\\text{ cm}$", "$14\\text{ cm}$", "$20\\text{ cm}$"],
+                correctText: "$10\\text{ cm}$",
+                explanation: "Panjang tiap potongan $= \\frac{24p^2 + 32p}{8p} = 3p + 4$. Untuk $p = 2$, panjangnya $= 3(2) + 4 = 6 + 4 = $ <strong>$10\\text{ cm}$</strong>."
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * 2. ALGORITMA PENGACAKAN LETAK JAWABAN NON-BERPOLA & ANTI-CONTEK
+         * ============================================================================
+         * - Menghasilkan urutan opsi acak (Fisher-Yates) tanpa pola berulang.
+         * - Memastikan indeks jawaban benar pada nomor soal yang sama antara
+         *   Student 1 dan Student 2 SELALU BERBEDA (s1CorrectIdx !== s2CorrectIdx)
+         *   sehingga siswa tidak bisa mencontek posisi huruf A/B/C/D temannya!
+         */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function generateAntiCheatQuestionSets() {
+            const s1Questions = [];
+            const s2Questions = [];
+            let prevS1Correct = -1;
+            let prevS2Correct = -1;
+
+            for (let i = 0; i < rawQuestionsStudent1.length; i++) {
+                const raw1 = rawQuestionsStudent1[i];
+                const raw2 = rawQuestionsStudent2[i];
+
+                // 1. Acak opsi Student 1, hindari terulang 3x berturut-turut di posisi yang sama
+                let shuffled1 = shuffleArray(raw1.options);
+                let correctIdx1 = shuffled1.indexOf(raw1.correctText);
+                let guard1 = 0;
+                while (correctIdx1 === prevS1Correct && guard1 < 10) {
+                    shuffled1 = shuffleArray(raw1.options);
+                    correctIdx1 = shuffled1.indexOf(raw1.correctText);
+                    guard1++;
+                }
+                prevS1Correct = correctIdx1;
+
+                // 2. Acak opsi Student 2, WAJIB beda indeks jawaban benar dari Student 1 pada nomor soal ini
+                let shuffled2 = shuffleArray(raw2.options);
+                let correctIdx2 = shuffled2.indexOf(raw2.correctText);
+                let guard2 = 0;
+                while ((correctIdx2 === correctIdx1 || correctIdx2 === prevS2Correct) && guard2 < 25) {
+                    shuffled2 = shuffleArray(raw2.options);
+                    correctIdx2 = shuffled2.indexOf(raw2.correctText);
+                    guard2++;
+                }
+                // Jaminan mutlak: jika masih sama dengan Student 1, tukar posisi jawaban benar dengan indeks lain
+                if (correctIdx2 === correctIdx1) {
+                    const targetIdx = (correctIdx1 + 1 + Math.floor(Math.random() * 3)) % 4;
+                    [shuffled2[correctIdx2], shuffled2[targetIdx]] = [shuffled2[targetIdx], shuffled2[correctIdx2]];
+                    correctIdx2 = targetIdx;
+                }
+                prevS2Correct = correctIdx2;
+
+                s1Questions.push({
+                    id: raw1.id,
+                    category: raw1.category,
+                    question: raw1.question,
+                    options: shuffled1,
+                    correctIndex: correctIdx1,
+                    explanation: raw1.explanation
+                });
+
+                s2Questions.push({
+                    id: raw2.id,
+                    category: raw2.category,
+                    question: raw2.question,
+                    options: shuffled2,
+                    correctIndex: correctIdx2,
+                    explanation: raw2.explanation
+                });
+            }
+
+            return { s1: s1Questions, s2: s2Questions };
+        }
+
+        const STORAGE_KEY = 'aljabar_pembagian_quiz_2_student_v2';
+        const optionPrefixes = ['A', 'B', 'C', 'D'];
+
+        // Application State (termasuk soal yang sudah diacak agar konsisten saat refresh)
+        const state = {
+            questions: {
+                s1: [],
+                s2: []
+            },
+            s1: {
+                name: "Student 1",
+                currentIndex: 0,
+                answers: {}
+            },
+            s2: {
+                name: "Student 2",
+                currentIndex: 0,
+                answers: {}
+            }
+        };
+
+        // Toast notification helper
+        function showToast(message, type = 'info') {
+            const banner = document.getElementById('toast-banner');
+            const inner = document.getElementById('toast-inner');
+            const msgEl = document.getElementById('toast-message');
+
+            inner.className = "p-3 rounded-xl border text-xs sm:text-sm font-medium flex items-center justify-between shadow-sm ";
+            if (type === 'warning') {
+                inner.className += "bg-amber-50 border-amber-300 text-amber-900";
+            } else if (type === 'success') {
+                inner.className += "bg-emerald-50 border-emerald-300 text-emerald-900";
+            } else {
+                inner.className += "bg-indigo-50 border-indigo-200 text-indigo-900";
+            }
+
+            msgEl.textContent = message;
+            banner.classList.remove('hidden');
+        }
+
+        function hideToast() {
+            document.getElementById('toast-banner').classList.add('hidden');
+        }
+
+        // Mobile view switcher ('s1', 's2', or 'both')
+        function setMobileFocus(mode) {
+            const panelS1 = document.getElementById('panel-s1');
+            const panelS2 = document.getElementById('panel-s2');
+            const tabS1 = document.getElementById('mobile-tab-s1');
+            const tabS2 = document.getElementById('mobile-tab-s2');
+            const tabBoth = document.getElementById('mobile-tab-both');
+
+            [tabS1, tabS2, tabBoth].forEach(t => {
+                t.className = "px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition-all";
+            });
+
+            if (mode === 's1') {
+                panelS1.classList.remove('hidden');
+                panelS2.classList.add('hidden');
+                tabS1.className = "px-3 py-1.5 rounded-lg bg-indigo-600 text-white transition-all";
+            } else if (mode === 's2') {
+                panelS1.classList.add('hidden');
+                panelS2.classList.remove('hidden');
+                tabS2.className = "px-3 py-1.5 rounded-lg bg-teal-600 text-white transition-all";
+            } else {
+                panelS1.classList.remove('hidden');
+                panelS2.classList.remove('hidden');
+                tabBoth.className = "px-3 py-1.5 rounded-lg bg-slate-600 text-white transition-all";
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 1280) {
+                document.getElementById('panel-s1').classList.remove('hidden');
+                document.getElementById('panel-s2').classList.remove('hidden');
+            }
+        });
+
+        function getQuestionsByStudent(studentKey) {
+            return state.questions[studentKey];
+        }
+
+        function updateStudentName(studentKey, newName) {
+            const trimmed = (newName || '').trim();
+            state[studentKey].name = trimmed || (studentKey === 's1' ? 'Student 1' : 'Student 2');
+            document.getElementById(`name-${studentKey}`).value = state[studentKey].name;
+            saveState();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                console.error("Gagal menyimpan state ke localStorage:", err);
+            }
+        }
+
+        function loadState() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+                state.questions = generateAntiCheatQuestionSets();
+                saveState();
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                if (parsed.questions && Array.isArray(parsed.questions.s1) && parsed.questions.s1.length === 30 &&
+                    Array.isArray(parsed.questions.s2) && parsed.questions.s2.length === 30) {
+                    state.questions = parsed.questions;
+                } else {
+                    state.questions = generateAntiCheatQuestionSets();
+                }
+
+                if (parsed.s1) {
+                    state.s1.name = parsed.s1.name || "Student 1";
+                    state.s1.currentIndex = Number.isInteger(parsed.s1.currentIndex) ? parsed.s1.currentIndex : 0;
+                    state.s1.answers = parsed.s1.answers || {};
+                }
+                if (parsed.s2) {
+                    state.s2.name = parsed.s2.name || "Student 2";
+                    state.s2.currentIndex = Number.isInteger(parsed.s2.currentIndex) ? parsed.s2.currentIndex : 0;
+                    state.s2.answers = parsed.s2.answers || {};
+                }
+            } catch (err) {
+                console.error("Gagal memuat state dari localStorage:", err);
+                state.questions = generateAntiCheatQuestionSets();
+            }
+        }
+
+        function getOptionStyle(studentKey, qIdx, optIdx) {
+            const studentState = state[studentKey];
+            const questions = getQuestionsByStudent(studentKey);
+
+            if (!Object.prototype.hasOwnProperty.call(studentState.answers, qIdx)) {
+                return studentKey === 's1'
+                    ? "bg-white border-slate-200 text-slate-700 hover:border-indigo-500 hover:bg-indigo-50/50"
+                    : "bg-white border-slate-200 text-slate-700 hover:border-teal-500 hover:bg-teal-50/50";
+            }
+
+            const userSelected = studentState.answers[qIdx];
+            const correctOpt = questions[qIdx].correctIndex;
+
+            if (optIdx === correctOpt) {
+                return "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold shadow-sm";
+            }
+            if (optIdx === userSelected && userSelected !== correctOpt) {
+                return "bg-rose-50 border-rose-500 text-rose-900 font-bold shadow-sm";
+            }
+            return "bg-slate-50 border-slate-200 text-slate-400 opacity-60";
+        }
+
+        function getOptionIcon(studentKey, qIdx, optIdx) {
+            const studentState = state[studentKey];
+            const questions = getQuestionsByStudent(studentKey);
+
+            if (!Object.prototype.hasOwnProperty.call(studentState.answers, qIdx)) return '';
+
+            const userSelected = studentState.answers[qIdx];
+            const correctOpt = questions[qIdx].correctIndex;
+
+            if (optIdx === correctOpt) {
+                return '<i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>';
+            }
+            if (optIdx === userSelected && userSelected !== correctOpt) {
+                return '<i class="fa-solid fa-circle-xmark text-rose-600 text-lg"></i>';
+            }
+            return '';
+        }
+
+        function handleSelectOption(studentKey, optIdx) {
+            const idx = state[studentKey].currentIndex;
+            state[studentKey].answers[idx] = optIdx;
+            saveState();
+            renderStudentPanel(studentKey);
+        }
+
+        function renderQuestionCard(studentKey) {
+            const studentState = state[studentKey];
+            const questions = getQuestionsByStudent(studentKey);
+            const idx = studentState.currentIndex;
+            const q = questions[idx];
+
+            document.getElementById(`q-num-${studentKey}`).textContent = `Soal No. ${idx + 1}`;
+            document.getElementById(`q-cat-${studentKey}`).textContent = q.category;
+            document.getElementById(`q-nav-label-${studentKey}`).textContent = idx + 1;
+            document.getElementById(`q-text-${studentKey}`).innerHTML = q.question;
+
+            const statusBadge = document.getElementById(`q-status-${studentKey}`);
+            const isAnswered = Object.prototype.hasOwnProperty.call(studentState.answers, idx);
+
+            if (isAnswered) {
+                const isCorrect = studentState.answers[idx] === q.correctIndex;
+                statusBadge.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-700', 'bg-rose-100', 'text-rose-700');
+                if (isCorrect) {
+                    statusBadge.classList.add('bg-emerald-100', 'text-emerald-700');
+                    statusBadge.innerHTML = '<i class="fa-solid fa-check"></i> Jawaban Benar';
+                } else {
+                    statusBadge.classList.add('bg-rose-100', 'text-rose-700');
+                    statusBadge.innerHTML = '<i class="fa-solid fa-xmark"></i> Jawaban Salah';
+                }
+            } else {
+                statusBadge.classList.add('hidden');
+            }
+
+            const optionsContainer = document.getElementById(`options-${studentKey}`);
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((optText, optIdx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `option-btn w-full text-left p-3.5 rounded-xl border flex items-center justify-between text-sm sm:text-base font-medium ${getOptionStyle(studentKey, idx, optIdx)}`;
+
+                if (isAnswered) {
+                    btn.disabled = true;
+                } else {
+                    btn.onclick = () => handleSelectOption(studentKey, optIdx);
+                }
+
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-xs text-slate-700 shrink-0">${optionPrefixes[optIdx]}</span>
+                        <span>${optText}</span>
+                    </div>
+                    <div class="shrink-0 ml-2">${getOptionIcon(studentKey, idx, optIdx)}</div>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            const expBox = document.getElementById(`exp-box-${studentKey}`);
+            const expTitle = document.getElementById(`exp-title-${studentKey}`);
+            const expText = document.getElementById(`exp-text-${studentKey}`);
+
+            if (isAnswered) {
+                expBox.classList.remove('hidden');
+                const isCorrect = studentState.answers[idx] === q.correctIndex;
+                if (isCorrect) {
+                    expBox.className = "mt-5 p-4 rounded-xl border border-emerald-200 bg-emerald-50/60 text-emerald-900";
+                    expTitle.className = "font-bold text-xs sm:text-sm text-emerald-800 mb-1 flex items-center gap-2";
+                    expTitle.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i> Pembahasan Lengkap (Benar):';
+                } else {
+                    expBox.className = "mt-5 p-4 rounded-xl border border-rose-200 bg-rose-50/60 text-rose-900";
+                    expTitle.className = "font-bold text-xs sm:text-sm text-rose-800 mb-1 flex items-center gap-2";
+                    expTitle.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600"></i> Pembahasan Lengkap (Kunci Jawaban: ${optionPrefixes[q.correctIndex]}):`;
+                }
+                expText.innerHTML = q.explanation;
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            document.getElementById(`btn-prev-${studentKey}`).disabled = idx === 0;
+            document.getElementById(`btn-next-${studentKey}`).disabled = idx === questions.length - 1;
+        }
+
+        function renderNavGrid(studentKey) {
+            const studentState = state[studentKey];
+            const questions = getQuestionsByStudent(studentKey);
+            const grid = document.getElementById(`grid-${studentKey}`);
+            grid.innerHTML = '';
+
+            const ringColor = studentKey === 's1' ? 'ring-indigo-600' : 'ring-teal-600';
+
+            questions.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => jumpToQuestion(studentKey, idx);
+
+                let statusClasses = "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200";
+                if (Object.prototype.hasOwnProperty.call(studentState.answers, idx)) {
+                    const isCorrect = studentState.answers[idx] === q.correctIndex;
+                    statusClasses = isCorrect
+                        ? "bg-emerald-500 text-white border-emerald-600 shadow-sm"
+                        : "bg-rose-500 text-white border-rose-600 shadow-sm";
+                }
+
+                if (idx === studentState.currentIndex) {
+                    statusClasses += ` ring-2 ${ringColor} ring-offset-1 font-black`;
+                }
+
+                btn.className = `w-full h-9 rounded-lg text-xs font-bold border flex items-center justify-center transition-all ${statusClasses}`;
+                btn.textContent = idx + 1;
+                grid.appendChild(btn);
+            });
+        }
+
+        function updateStudentStats(studentKey) {
+            const studentState = state[studentKey];
+            const questions = getQuestionsByStudent(studentKey);
+            const answeredIndices = Object.keys(studentState.answers);
+            const answeredCount = answeredIndices.length;
+
+            let correctCount = 0;
+            answeredIndices.forEach(qIdx => {
+                if (studentState.answers[qIdx] === questions[qIdx].correctIndex) {
+                    correctCount++;
+                }
+            });
+
+            const score = Math.round((correctCount / questions.length) * 100);
+            const progressPercent = Math.round((answeredCount / questions.length) * 100);
+
+            document.getElementById(`answered-${studentKey}`).textContent = answeredCount;
+            document.getElementById(`score-${studentKey}`).textContent = score;
+            document.getElementById(`progress-text-${studentKey}`).textContent = `${progressPercent}%`;
+            document.getElementById(`progress-bar-${studentKey}`).style.width = `${progressPercent}%`;
+        }
+
+        function renderStudentPanel(studentKey) {
+            renderQuestionCard(studentKey);
+            renderNavGrid(studentKey);
+            updateStudentStats(studentKey);
+
+            if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+                window.MathJax.typesetPromise().catch(err => console.error("MathJax typeset error:", err));
+            }
+        }
+
+        function nextQuestion(studentKey) {
+            const questions = getQuestionsByStudent(studentKey);
+            if (state[studentKey].currentIndex < questions.length - 1) {
+                state[studentKey].currentIndex++;
+                saveState();
+                renderStudentPanel(studentKey);
+            }
+        }
+
+        function prevQuestion(studentKey) {
+            if (state[studentKey].currentIndex > 0) {
+                state[studentKey].currentIndex--;
+                saveState();
+                renderStudentPanel(studentKey);
+            }
+        }
+
+        function jumpToQuestion(studentKey, idx) {
+            state[studentKey].currentIndex = idx;
+            saveState();
+            renderStudentPanel(studentKey);
+        }
+
+        function finishStudentQuiz(studentKey) {
+            const studentState = state[studentKey];
+            const questions = getQuestionsByStudent(studentKey);
+            const answeredIndices = Object.keys(studentState.answers);
+            const answeredCount = answeredIndices.length;
+
+            if (answeredCount < questions.length) {
+                showToast(
+                    `${studentState.name} baru menjawab ${answeredCount} dari 30 soal. Berikut rekap sementara ${studentState.name} (kamu tetap bisa melanjutkan soal lainnya).`,
+                    'warning'
+                );
+            } else {
+                hideToast();
+            }
+
+            let correctCount = 0;
+            answeredIndices.forEach(qIdx => {
+                if (studentState.answers[qIdx] === questions[qIdx].correctIndex) {
+                    correctCount++;
+                }
+            });
+
+            const score = Math.round((correctCount / questions.length) * 100);
+            const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+
+            document.getElementById('modal-student-title').textContent = `Hasil Quiz - ${studentState.name}`;
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-correct').textContent = `${correctCount}/${questions.length}`;
+            document.getElementById('final-accuracy').textContent = `${accuracy}%`;
+
+            const feedbackMsg = document.getElementById('final-feedback-msg');
+            if (score >= 85) {
+                feedbackMsg.innerHTML = `🎉 <strong>Luar Biasa, ${studentState.name}!</strong> Kamu sudah sangat menguasai materi pembagian aljabar SMP Kelas 7!`;
+            } else if (score >= 70) {
+                feedbackMsg.innerHTML = `👏 <strong>Bagus Sekali, ${studentState.name}!</strong> Pemahaman pembagian aljabarmu sudah baik. Pelajari lagi soal yang salah ya!`;
+            } else {
+                feedbackMsg.innerHTML = `💪 <strong>Tetap Semangat, ${studentState.name}!</strong> Tinjau kembali pembahasan di tiap soal dan coba lagi untuk hasil lebih maksimal!`;
+            }
+
+            document.getElementById('results-modal').classList.remove('hidden');
+
+            if (score >= 70 && typeof confetti === 'function') {
+                confetti({
+                    particleCount: 110,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        function closeResultsModal() {
+            document.getElementById('results-modal').classList.add('hidden');
+        }
+
+        function openResetModal() {
+            closeResultsModal();
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function executeResetQuiz() {
+            localStorage.removeItem(STORAGE_KEY);
+            state.questions = generateAntiCheatQuestionSets();
+            state.s1.currentIndex = 0;
+            state.s1.answers = {};
+            state.s2.currentIndex = 0;
+            state.s2.answers = {};
+            saveState();
+
+            closeResetModal();
+            hideToast();
+            renderStudentPanel('s1');
+            renderStudentPanel('s2');
+            showToast("Seluruh jawaban dan skor Student 1 & Student 2 telah direset dengan urutan opsi acak baru.", "success");
+        }
+
+        function initApp() {
+            loadState();
+            document.getElementById('name-s1').value = state.s1.name;
+            document.getElementById('name-s2').value = state.s2.name;
+            renderStudentPanel('s1');
+            renderStudentPanel('s2');
+        }
+
+        window.onload = function () {
+            initApp();
+        };
+    </script>
+</body>
+</html>
